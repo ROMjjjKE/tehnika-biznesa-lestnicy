@@ -1,0 +1,93 @@
+
+(function(){
+  var b=document.querySelector('[data-burger]'),d=document.querySelector('[data-drawer]');
+  if(b&&d){
+    var last=null;
+    function open(){d.classList.add('is-open');d.setAttribute('aria-hidden','false');b.setAttribute('aria-expanded','true');
+      document.body.style.overflow='hidden';last=document.activeElement;
+      var f=d.querySelector('[data-close]');if(f)f.focus();}
+    function close(){d.classList.remove('is-open');d.setAttribute('aria-hidden','true');b.setAttribute('aria-expanded','false');
+      document.body.style.overflow='';if(last)last.focus();}
+    b.addEventListener('click',open);
+    d.querySelectorAll('[data-close],a').forEach(function(el){el.addEventListener('click',close);});
+    document.addEventListener('keydown',function(e){
+      if(!d.classList.contains('is-open'))return;
+      if(e.key==='Escape'){close();return;}
+      if(e.key==='Tab'){
+        var f=d.querySelectorAll('a,button'),n=f.length;if(!n)return;
+        var first=f[0],lastEl=f[n-1];
+        if(e.shiftKey&&document.activeElement===first){e.preventDefault();lastEl.focus();}
+        else if(!e.shiftKey&&document.activeElement===lastEl){e.preventDefault();first.focus();}
+      }
+    });
+  }
+
+  var root=document.querySelector('[data-calc]');
+  if(!root)return;
+  var DEF={vnutrennyaya:{h:2.8,b:0.28,w:1.0},naruzhnyaya:{h:3.0,b:0.28,w:1.2},
+           pandus:{h:0.9,b:0.28,w:1.2}};
+  var st={type:'vnutrennyaya',h:2.8,b:0.28,w:1.0};
+  var out=root.querySelector('[data-sum]'),sub=root.querySelector('[data-sub]'),
+      lines=root.querySelector('[data-lines]'),copyBtn=root.querySelector('[data-copy]');
+  function num(v,d){return (Math.round(v*100)/100).toFixed(d).replace('.',',');}
+  function fmtM(v){return num(v,2)+' м';}
+  function calc(){
+    var t=st.type;
+    if(t==='pandus'){
+      var len=st.h*20, ang=Math.atan(st.h/len)*180/Math.PI;
+      var plats=Math.max(1,Math.ceil(len/9));
+      return {sum:num(len,1)+' м',unit:'длина пандуса',
+        sub:'уклон 1:20 ('+num(ang,1)+'°), ширина '+num(st.w,2)+' м, перепад '+num(st.h,2)+' м',
+        rows:[['Длина наклонной части',fmtM(len)],['Угол подъёма',num(ang,1)+'°'],
+              ['Площадки',plats+' шт.'],['Площадь настила',num(len*st.w,1)+' м²']]};
+    }
+    var N=Math.max(3,Math.round(st.h/0.18)), rise=st.h/N, run=(N-1)*st.b;
+    var ang2=Math.atan(rise/st.b)*180/Math.PI;
+    var comfort=(rise>=0.15&&rise<=0.18)?'в норме':'вне удобного диапазона 150–180 мм';
+    var marches=run>6?2:1;
+    return {sum:N+'',unit:'ступеней',
+      sub:'подступенок '+Math.round(rise*1000)+' мм, проступь '+Math.round(st.b*1000)+' мм, угол '+num(ang2,1)+'°',
+      rows:[['Высота подступенка',Math.round(rise*1000)+' мм ('+comfort+')'],
+            ['Длина марша',fmtM(run)],['Угол наклона',num(ang2,1)+'°'],
+            ['Маршей',marches===2?'2 с площадкой':'1'],['Ширина марша',num(st.w,2)+' м']]};
+  }
+  function draw(){
+    var r=calc();
+    out.innerHTML=r.sum+' <small>'+r.unit+'</small>';
+    sub.textContent=r.sub;
+    lines.innerHTML=r.rows.map(function(x){return '<div><span>'+x[0]+'</span><b>'+x[1]+'</b></div>';}).join('');
+    root.querySelectorAll('[data-row]').forEach(function(row){
+      var k=row.getAttribute('data-row'),v=row.querySelector('.tb-range'),o=row.querySelector('.tb-row__val');
+      if(!v||!o)return;
+      o.textContent = k==='h' ? num(st.h,2)+' м' : num(st[k],2)+' м';
+    });
+  }
+  function setType(t){
+    st.type=t; st.h=DEF[t].h; st.b=DEF[t].b; st.w=DEF[t].w;
+    root.querySelectorAll('[data-type]').forEach(function(c){
+      c.setAttribute('aria-pressed', c.getAttribute('data-type')===t?'true':'false');});
+    root.querySelectorAll('[data-row]').forEach(function(row){
+      var k=row.getAttribute('data-row'),v=row.querySelector('.tb-range');
+      if(v&&st[k]!==undefined){v.value=st[k];}});
+    draw();
+  }
+  root.querySelectorAll('[data-type]').forEach(function(c){
+    c.addEventListener('click',function(){setType(c.getAttribute('data-type'));});});
+  root.querySelectorAll('.tb-range').forEach(function(v){
+    v.addEventListener('input',function(){var k=v.closest('[data-row]').getAttribute('data-row');
+      st[k]=parseFloat(v.value);draw();});});
+  if(copyBtn){
+    copyBtn.addEventListener('click',function(){
+      var r=calc(),t=root.querySelector('[data-type][aria-pressed="true"]');
+      var name=t?t.textContent.trim():'Лестница';
+      var txt='Здравствуйте! Нужна металлическая конструкция.\nКонструкция: '+name+
+        '\nИтог: '+r.sum+' '+r.unit+'\n'+r.sub+'\n'+
+        r.rows.map(function(x){return '— '+x[0]+': '+x[1];}).join('\n');
+      function done(){copyBtn.textContent='Скопировано';setTimeout(function(){copyBtn.textContent='Скопировать расчёт';},1600);}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,done);}
+      else{var a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();
+        try{document.execCommand('copy');}catch(e){}a.remove();done();}
+    });
+  }
+  draw();
+})();
