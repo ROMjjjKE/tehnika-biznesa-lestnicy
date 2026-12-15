@@ -32,14 +32,14 @@ p{margin:0}
 .tb-hdr{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);
 border-bottom:1px solid var(--line)}
 .tb-hdr__in{display:flex;align-items:center;gap:20px;min-height:72px}
-.tb-logo{display:flex;align-items:center;gap:11px;text-decoration:none;flex:0 1 auto;min-width:0}
+.tb-logo{display:flex;align-items:center;gap:11px;text-decoration:none;flex:none;min-width:0}
 .tb-logo__m{width:44px;height:44px;border-radius:10px;background:var(--ink);color:var(--acid);display:grid;place-items:center;
 font:700 16px/1 'Alumni Sans',sans-serif;letter-spacing:.02em;flex:none}
-.tb-logo span{min-width:0;overflow:hidden}
-.tb-logo b{display:block;font:700 18px/1.05 'Alumni Sans',sans-serif;text-transform:uppercase;letter-spacing:.01em;
-white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-logo span{min-width:0}
+.tb-logo b{display:block;font:700 18px/1.03 'Alumni Sans',sans-serif;text-transform:uppercase;letter-spacing:.01em;
+white-space:normal;overflow-wrap:break-word}
 .tb-logo i{display:block;font:500 9.5px/1.4 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;
-color:var(--ink2);font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+color:var(--ink2);font-style:normal;white-space:normal}
 .tb-nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
 .tb-nav a{padding:9px 11px;border-radius:9px;text-decoration:none;font-weight:600;font-size:15.5px;color:#2A2E33;white-space:nowrap}
 .tb-nav a:hover{background:var(--paper2)}
@@ -48,6 +48,9 @@ color:var(--ink2);font-style:normal;white-space:nowrap;overflow:hidden;text-over
 .tb-burger{display:none;width:44px;height:44px;border:1px solid var(--line);background:#fff;border-radius:10px;
 align-items:center;justify-content:center;flex-direction:column;gap:4px;cursor:pointer;flex:none}
 .tb-burger span{display:block;width:18px;height:2px;background:var(--ink);border-radius:2px}
+.tb-hdr__note{font:500 11px/1.4 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;
+color:var(--ink2);margin-left:auto;margin-right:auto;text-align:right;max-width:22em}
+@media(max-width:1100px){.tb-hdr__note{display:none}}
 /* полоса страниц */
 .tb-strip{background:var(--paper2);border-bottom:1px solid var(--line)}
 .tb-strip__in{display:flex;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
@@ -239,7 +242,7 @@ margin-top:26px}
 </div></div>
 <header class="tb-hdr"><div class="tb-wrap tb-hdr__in">
 <a class="tb-logo" href="index.html"><span class="tb-logo__m">ТБ</span><span><b>Техника бизнеса</b><i>лестницы · навесы · Минск</i></span></a>
-<nav class="tb-nav"><a href="index.html">Главная</a><a href="uslugi.html">Услуги</a><a href="vnutrennie.html">Внутренние лестницы</a><a href="naruzhnye.html">Наружные лестницы</a><a href="pandusy.html">Пандусы и рампы</a><a href="navesy.html">Навесы</a><a href="ograzhdeniya.html">Ограждения</a><a href="proektirovanie.html" aria-current="page">Проектирование</a><a href="konfigurator.html">Конфигуратор</a><a href="montazh.html">Монтаж</a><a href="process.html">Как работаем</a></nav>
+<p class="tb-hdr__note">Металлоконструкции на заказ · Минск и область</p>
 <div class="tb-hdr__cta">
 <a class="tb-btn tb-btn--ink tb-btn--sm" href="tel:+375292222958">+375 (29) 222-29-58</a>
 <button class="tb-burger" data-burger aria-label="Меню" aria-expanded="false"><span></span><span></span><span></span></button>
