@@ -91,3 +91,72 @@
   }
   draw();
 })();
+
+/* ===== калькулятор навеса ===== */
+(function(){
+  var root=document.querySelector('[data-calc-naves]');
+  if(!root)return;
+  var st={L:6,W:4,H:2.6,mat:'profastil'};
+  var out=root.querySelector('[data-sum]'),sub=root.querySelector('[data-sub]'),
+      lines=root.querySelector('[data-lines]'),copyBtn=root.querySelector('[data-copy-naves]');
+  function n1(v){return (Math.round(v*10)/10).toString().replace('.',',');}
+  function n2(v){return (Math.round(v*100)/100).toString().replace('.',',');}
+  function calc(){
+    var S=st.L*st.W, posts=(Math.ceil(st.L/3)+1)*2, farms=Math.ceil(st.L/3)+1, roof;
+    if(st.mat==='polikarbonat'){
+      var sh=Math.ceil(S/12.6);
+      roof=['Кровля: поликарбонат','лист 2,1×6 м — '+sh+' шт.'];
+    }else if(st.mat==='cherepica'){
+      roof=['Кровля: металлочерепица',Math.ceil(st.L/1.1)+' лист. (полезная ширина 1,1 м)'];
+    }else{
+      roof=['Кровля: профнастил',Math.ceil(st.L/1.1)+' лист. (полезная ширина 1,1 м)'];
+    }
+    return {
+      sum:n1(S), unit:'м² навеса',
+      sub:'длина '+n1(st.L)+' м × вылет '+n1(st.W)+' м, высота под кромкой '+n1(st.H)+' м',
+      rows:[['Площадь под кровлей',n1(S)+' м²'],
+            ['Стойки',posts+' шт. (шаг до 3 м)'],
+            ['Фермы',farms+' шт.'],
+            roof,
+            ['Жёлоб',n1(st.L)+' м'],
+            ['Водосточные трубы','2 × '+n1(st.H)+' м']]
+    };
+  }
+  function draw(){
+    var r=calc();
+    out.innerHTML=r.sum+' <small>'+r.unit+'</small>';
+    sub.textContent=r.sub;
+    lines.innerHTML=r.rows.map(function(x){return '<div><span>'+x[0]+'</span><b>'+x[1]+'</b></div>';}).join('');
+    root.querySelectorAll('[data-row]').forEach(function(row){
+      var k=row.getAttribute('data-row'),v=row.querySelector('.tb-row__val');
+      if(v)v.textContent=n1(st[k])+' м';
+    });
+  }
+  root.querySelectorAll('[data-mat]').forEach(function(c){
+    c.addEventListener('click',function(){
+      st.mat=c.getAttribute('data-mat');
+      root.querySelectorAll('[data-mat]').forEach(function(x){
+        x.setAttribute('aria-pressed', x===c?'true':'false');});
+      draw();
+    });
+  });
+  root.querySelectorAll('.tb-range').forEach(function(v){
+    v.addEventListener('input',function(){
+      var k=v.closest('[data-row]').getAttribute('data-row');
+      st[k]=parseFloat(v.value); draw();
+    });
+  });
+  if(copyBtn){
+    copyBtn.addEventListener('click',function(){
+      var r=calc(),t=root.querySelector('[data-mat][aria-pressed="true"]');
+      var txt='Здравствуйте! Нужен навес.\nРазмер: '+n1(st.L)+' × '+n1(st.W)+' м, высота '+n1(st.H)+' м'+
+        (t?', кровля: '+t.textContent.trim().toLowerCase():'')+
+        '\nПлощадь: '+r.sum+' м²\n'+r.rows.map(function(x){return '— '+x[0]+': '+x[1];}).join('\n');
+      function done(){copyBtn.textContent='Скопировано';setTimeout(function(){copyBtn.textContent='Скопировать расчёт';},1600);}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,done);}
+      else{var a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();
+        try{document.execCommand('copy');}catch(e){}a.remove();done();}
+    });
+  }
+  draw();
+})();
