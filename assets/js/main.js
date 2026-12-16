@@ -160,3 +160,39 @@
   }
   draw();
 })();
+
+/* ===== «обсудить с мастером»: копируем расчёт и ведём на контакты ===== */
+(function(){
+  var links=document.querySelectorAll('[data-discuss]');
+  if(!links.length)return;
+  function textOf(box){
+    var sum=box.querySelector('[data-sum]'), sub=box.querySelector('[data-sub]'),
+        lines=box.querySelector('[data-lines]');
+    if(!sum)return '';
+    var t='Расчёт с сайта «Техника бизнеса»\n'+sum.textContent.replace(/\s+/g,' ').trim();
+    if(sub&&sub.textContent.trim())t+='\n'+sub.textContent.replace(/\s+/g,' ').trim();
+    if(lines)t+='\n'+lines.textContent.replace(/\s+/g,' ').trim();
+    return t;
+  }
+  function legacyCopy(t){
+    try{
+      var ta=document.createElement('textarea');ta.value=t;
+      ta.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(ta);
+      ta.select();document.execCommand('copy');ta.remove();
+    }catch(e){}
+  }
+  Array.prototype.forEach.call(links,function(a){
+    a.addEventListener('click',function(e){
+      var box=a.closest('[data-calc-naves]')||a.closest('[data-calc]')||document;
+      var t=textOf(box);
+      if(!t)return;
+      var url=a.getAttribute('href')||'kontakty.html', gone=false;
+      function go(){ if(gone)return; gone=true; window.location.href=url; }
+      e.preventDefault();
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(t).then(go,function(){legacyCopy(t);go();});
+        setTimeout(go,700);
+      }else{legacyCopy(t);go();}
+    });
+  });
+})();
