@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /politika.html
+Allow: /
+
+Sitemap: https://xn--80aej3ax4d.xn--90ais/sitemap.xml
+Host: xn--80aej3ax4d.xn--90ais
